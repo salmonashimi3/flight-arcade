@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FLIGHT ARCADE · 게임 선택</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    background:radial-gradient(ellipse at top,#1a2238 0%,#070a14 60%,#02030a 100%);
+    color:#fff;min-height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:32px 18px;overflow-x:hidden;
+  }
+  .stars{position:fixed;inset:0;z-index:0;background-image:
+    radial-gradient(1px 1px at 20% 30%,#fff,transparent),
+    radial-gradient(1px 1px at 70% 60%,#cfe3ff,transparent),
+    radial-gradient(1px 1px at 40% 80%,#fff,transparent),
+    radial-gradient(2px 2px at 85% 20%,#fff,transparent),
+    radial-gradient(1px 1px at 55% 15%,#aee,transparent);
+    opacity:.5;}
+  .wrap{position:relative;z-index:1;width:100%;max-width:880px;text-align:center;}
+  h1{font-size:clamp(28px,7vw,52px);letter-spacing:4px;margin-bottom:6px;
+    background:linear-gradient(90deg,#6cf,#9cf,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:#8da3c7;font-size:14px;letter-spacing:2px;margin-bottom:36px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+  a.card{
+    display:block;text-decoration:none;color:#fff;border-radius:18px;padding:28px 24px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+    backdrop-filter:blur(6px);
+  }
+  a.card:hover,a.card:active{transform:translateY(-4px);border-color:#6cf;background:rgba(60,140,255,.12);}
+  .emoji{font-size:54px;line-height:1;margin-bottom:14px;}
+  .card h2{font-size:22px;margin-bottom:8px;letter-spacing:1px;}
+  .card p{color:#9fb3d4;font-size:14px;line-height:1.5;}
+  .play{display:inline-block;margin-top:16px;padding:9px 22px;border-radius:999px;
+    background:linear-gradient(90deg,#4cf,#48f);color:#fff;font-weight:700;font-size:14px;letter-spacing:1px;}
+  footer{margin-top:34px;color:#5d6f8e;font-size:12px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="wrap">
+    <h1>FLIGHT ARCADE</h1>
+    <div class="sub">플레이할 게임을 선택하세요</div>
+    <div class="cards">
+      <a class="card" href="seoul-night-flight.html">
+        <div class="emoji">🌃</div>
+        <h2>서울의 밤</h2>
+        <p>SEOUL NIGHT FLIGHT<br>서울 야경 위를 비행하는 게임</p>
+        <span class="play">▶ 플레이</span>
+      </a>
+      <a class="card" href="fighter-jet-game.html">
+        <div class="emoji">✈️</div>
+        <h2>SKY STRIKE</h2>
+        <p>3D 전투기 게임<br>하늘을 가르는 전투 액션</p>
+        <span class="play">▶ 플레이</span>
+      </a>
+    </div>
+    <footer>📱 모바일 · 💻 PC 모두 지원</footer>
+  </div>
+</body>
+</html>
