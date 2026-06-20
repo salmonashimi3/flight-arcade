@@ -38,6 +38,27 @@
   .play{display:inline-block;margin-top:16px;padding:9px 22px;border-radius:999px;
     background:linear-gradient(90deg,#4cf,#48f);color:#fff;font-weight:700;font-size:14px;letter-spacing:1px;}
   footer{margin-top:34px;color:#5d6f8e;font-size:12px;letter-spacing:1px;}
+
+  /* 방명록 */
+  .gb{margin-top:48px;text-align:left;background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:24px 22px;backdrop-filter:blur(6px);}
+  .gb h3{font-size:20px;text-align:center;margin-bottom:4px;letter-spacing:1px;}
+  .gb .gbsub{text-align:center;color:#8da3c7;font-size:13px;margin-bottom:18px;}
+  .gb form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+  .gb input,.gb textarea{font:inherit;color:#fff;background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 13px;outline:none;}
+  .gb input{width:140px;}
+  .gb textarea{flex:1;min-width:160px;resize:vertical;min-height:46px;}
+  .gb input:focus,.gb textarea:focus{border-color:#6cf;}
+  .gb button{font:inherit;font-weight:700;color:#fff;border:none;cursor:pointer;
+    background:linear-gradient(90deg,#4cf,#48f);border-radius:10px;padding:11px 22px;letter-spacing:1px;}
+  .gb button:disabled{opacity:.5;cursor:default;}
+  .gb .status{font-size:13px;color:#8da3c7;min-height:18px;margin-bottom:10px;}
+  .gb ul{list-style:none;display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;}
+  .gb li{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;}
+  .gb li .who{font-weight:700;color:#9cf;font-size:14px;}
+  .gb li .when{color:#5d6f8e;font-size:11px;margin-left:8px;}
+  .gb li .msg{margin-top:5px;color:#dce7f7;font-size:14px;line-height:1.45;word-break:break-word;white-space:pre-wrap;}
 </style>
 </head>
 <body>
@@ -59,7 +80,75 @@
         <span class="play">▶ 플레이</span>
       </a>
     </div>
+    <section class="gb">
+      <h3>💬 방명록</h3>
+      <div class="gbsub">친구들에게 한마디 남겨보세요!</div>
+      <form id="gbForm">
+        <input id="gbName" type="text" maxlength="20" placeholder="이름 (선택)" autocomplete="off">
+        <textarea id="gbMsg" maxlength="200" placeholder="한마디 남기기..." required></textarea>
+        <button id="gbSend" type="submit">남기기</button>
+      </form>
+      <div class="status" id="gbStatus"></div>
+      <ul id="gbList"></ul>
+    </section>
+
     <footer>📱 모바일 · 💻 PC 모두 지원</footer>
   </div>
+
+  <script src="supabase-config.js"></script>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const listEl = document.getElementById('gbList');
+    const statusEl = document.getElementById('gbStatus');
+    const formEl = document.getElementById('gbForm');
+    const nameEl = document.getElementById('gbName');
+    const msgEl = document.getElementById('gbMsg');
+    const sendEl = document.getElementById('gbSend');
+
+    const url = window.SUPABASE_URL, key = window.SUPABASE_ANON_KEY;
+    const configured = url && key && !url.includes('붙여넣기') && !key.includes('붙여넣기');
+
+    if (!configured) {
+      statusEl.textContent = '⚙️ 방명록은 Supabase 설정 후 작동합니다 (supabase-config.js).';
+      formEl.querySelectorAll('input,textarea,button').forEach(el => el.disabled = true);
+    } else {
+      const sb = createClient(url, key);
+
+      function fmt(ts){
+        const d = new Date(ts), now = new Date();
+        const diff = (now - d) / 1000;
+        if (diff < 60) return '방금';
+        if (diff < 3600) return Math.floor(diff/60) + '분 전';
+        if (diff < 86400) return Math.floor(diff/3600) + '시간 전';
+        return d.toLocaleDateString('ko-KR', {month:'numeric', day:'numeric'});
+      }
+      function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+      async function load(){
+        const { data, error } = await sb.from('guestbook')
+          .select('name,message,created_at').order('created_at', {ascending:false}).limit(50);
+        if (error){ statusEl.textContent = '불러오기 실패: ' + error.message; return; }
+        statusEl.textContent = data.length ? '' : '아직 글이 없어요. 첫 한마디를 남겨보세요!';
+        listEl.innerHTML = data.map(r =>
+          `<li><span class="who">${esc(r.name||'익명')}</span><span class="when">${fmt(r.created_at)}</span>`+
+          `<div class="msg">${esc(r.message)}</div></li>`).join('');
+      }
+
+      formEl.addEventListener('submit', async e => {
+        e.preventDefault();
+        const message = msgEl.value.trim();
+        if (!message) return;
+        const name = nameEl.value.trim() || '익명';
+        sendEl.disabled = true; statusEl.textContent = '남기는 중...';
+        const { error } = await sb.from('guestbook').insert({ name, message });
+        sendEl.disabled = false;
+        if (error){ statusEl.textContent = '저장 실패: ' + error.message; return; }
+        msgEl.value = ''; await load();
+      });
+
+      load();
+    }
+  </script>
 </body>
 </html>
